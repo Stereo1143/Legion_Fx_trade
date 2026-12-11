@@ -1,0 +1,172 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LEGION_FX AI TERMINAL</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090d14;color:#e8edf5;font-family:Arial,sans-serif}
+header{padding:22px;background:#111824;border-bottom:1px solid #293342;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:24px;font-weight:800;color:#d6ad55;letter-spacing:2px}
+.status{color:#35c991;font-size:12px}
+main{max-width:1100px;margin:auto;padding:22px}
+h2{color:#d6ad55;font-size:15px;letter-spacing:1px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.panel{background:#141d29;border:1px solid #293342;border-radius:12px;padding:18px;margin-bottom:16px}
+.value{font-size:20px;font-weight:bold;margin-top:10px}
+.muted{color:#8794a7;font-size:12px}
+select,input,textarea{width:100%;background:#0b111b;color:white;border:1px solid #344256;border-radius:8px;padding:12px;margin:7px 0}
+button{background:#d6ad55;color:#10151d;border:0;border-radius:8px;padding:13px 18px;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.5}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.result{white-space:pre-wrap;line-height:1.6;font-size:14px}
+@media(max-width:600px){.grid{grid-template-columns:1fr}header{padding:16px}main{padding:14px}}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">LEGION_FX</div>
+<div>
+<select id="lang" onchange="changeLang()" style="width:auto">
+<option value="ru">Русский</option>
+<option value="uz">O‘zbekcha</option>
+</select>
+<div class="status">● API ONLINE</div>
+</div>
+</header>
+
+<main>
+<h2 id="title">SMART MONEY INTELLIGENCE</h2>
+
+<div class="panel">
+<div class="muted">INSTRUMENT</div>
+<div class="value">XAUUSD / GOLD</div>
+<div class="muted">Учебный аналитический терминал</div>
+</div>
+
+<div class="grid">
+<div class="panel">
+<div class="muted">H1 TREND</div>
+<select id="h1">
+<option>BULLISH</option><option>BEARISH</option><option>RANGE</option>
+</select>
+</div>
+<div class="panel">
+<div class="muted">M15 TREND</div>
+<select id="m15">
+<option>BULLISH</option><option>BEARISH</option><option>RANGE</option>
+</select>
+</div>
+<div class="panel">
+<div class="muted">M5 STRUCTURE</div>
+<select id="structure">
+<option>BOS</option><option>CHoCH</option><option>MSS</option><option>RANGE</option>
+</select>
+</div>
+</div>
+
+<div class="panel">
+<h2 id="market">MARKET DATA</h2>
+<label class="muted" id="priceLabel">Текущая цена (введи вручную)</label>
+<input id="price" type="number" step="any" placeholder="Например, 4300">
+<label class="muted" id="liquidityLabel">Ликвидность</label>
+<select id="liquidity">
+<option>Buy-side liquidity</option>
+<option>Sell-side liquidity</option>
+<option>Liquidity sweep</option>
+<option>Unknown</option>
+</select>
+<label class="muted" id="extraLabel">Дополнительная информация</label>
+<textarea id="extra" rows="3" placeholder="Опиши ситуацию на графике..."></textarea>
+<button id="analyze" onclick="analyze()">ANALYZE WITH GEMINI</button>
+</div>
+
+<div class="panel">
+<h2 id="resultTitle">GEMINI AI ANALYSIS</h2>
+<div id="result" class="result muted">Ожидание запроса...</div>
+</div>
+</main>
+
+<script>
+const API_URL = window.location.origin;
+
+const translations = {
+ru:{
+title:"SMART MONEY INTELLIGENCE",
+market:"РЫНОЧНЫЕ ДАННЫЕ",
+price:"Текущая цена (введи вручную)",
+liquidity:"Ликвидность",
+extra:"Дополнительная информация",
+button:"АНАЛИЗ GEMINI",
+result:"АНАЛИЗ ИСКУССТВЕННОГО ИНТЕЛЛЕКТА",
+waiting:"Ожидание запроса...",
+loading:"Gemini анализирует данные...",
+error:"Ошибка запроса: ",
+empty:"Введи цену для анализа."
+},
+uz:{
+title:"SMART MONEY TAHLILI",
+market:"BOZOR MA'LUMOTLARI",
+price:"Joriy narxni kiriting",
+liquidity:"Likvidlik",
+extra:"Qo‘shimcha ma'lumot",
+button:"GEMINI TAHLILI",
+result:"GEMINI AI TAHLILI",
+waiting:"So‘rov kutilmoqda...",
+loading:"Gemini ma'lumotlarni tahlil qilmoqda...",
+error:"So‘rov xatosi: ",
+empty:"Tahlil uchun narxni kiriting."
+}
+};
+
+function changeLang(){
+const t=translations[document.getElementById("lang").value];
+document.getElementById("title").textContent=t.title;
+document.getElementById("market").textContent=t.market;
+document.getElementById("priceLabel").textContent=t.price;
+document.getElementById("liquidityLabel").textContent=t.liquidity;
+document.getElementById("extraLabel").textContent=t.extra;
+document.getElementById("analyze").textContent=t.button;
+document.getElementById("resultTitle").textContent=t.result;
+document.getElementById("result").textContent=t.waiting;
+}
+
+async function analyze(){
+const t=translations[document.getElementById("lang").value];
+const price=document.getElementById("price").value;
+if(!price){document.getElementById("result").textContent=t.empty;return;}
+const button=document.getElementById("analyze");
+const result=document.getElementById("result");
+button.disabled=true;
+result.textContent=t.loading;
+try{
+const response=await fetch(API_URL+"/analyze",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({
+symbol:"XAUUSD",
+timeframe:"M5",
+price:price,
+trend_h1:document.getElementById("h1").value,
+trend_m15:document.getElementById("m15").value,
+structure:document.getElementById("structure").value,
+liquidity:document.getElementById("liquidity").value,
+extra:document.getElementById("extra").value+
+(document.getElementById("lang").value==="uz"?
+" Javobni o‘zbek tilida yoz.":" Ответь на русском языке.")
+})
+});
+const data=await response.json();
+if(!response.ok)throw new Error(data.detail||response.status);
+result.textContent=JSON.stringify(data,null,2);
+}catch(e){
+result.textContent=t.error+e.message;
+}finally{
+button.disabled=false;
+}
+}
+</script>
+</body>
+</html>
