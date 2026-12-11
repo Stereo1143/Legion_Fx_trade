@@ -29,7 +29,7 @@ class MarketData(BaseModel):
 
 @app.get("/")
 def home():
-    return {"status": "online", "project": "LEGION_FX"}
+    return FileResponse(BASE_DIR / "static" / "index.html")
 
 @app.get("/health")
 def health():
