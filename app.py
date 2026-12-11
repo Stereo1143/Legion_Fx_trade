@@ -1,10 +1,18 @@
 
 import os
 from fastapi import FastAPI, HTTPException
+from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse
+from pathlib import Path
 from pydantic import BaseModel
 from google import genai
 
 app = FastAPI(title="LEGION_FX AI ADVISOR")
+BASE_DIR = Path(__file__).resolve().parent
+
+@app.get("/", include_in_schema=False)
+async def dashboard():
+    return FileResponse(BASE_DIR / "static" / "index.html")
 
 API_KEY = os.getenv("GEMINI_API_KEY")
 MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
